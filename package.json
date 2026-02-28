@@ -1,0 +1,30 @@
+{
+  "name": "ai_structured_tooling",
+  "version": "1.0.0",
+  "description": "A library for creating and using structured output tools",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "example": "npm run build && node examples/env-setup.js",
+    "zod": "npm run build && node examples/zod-schemas.js",
+    "dev": "ts-node examples/env-setup.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@google/genai": "^1.43.0",
+    "@types/dotenv": "^6.1.1",
+    "dotenv": "^17.3.1",
+    "json-logic-js": "^2.0.5",
+    "openai": "^6.25.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/json-logic-js": "^2.0.8",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
