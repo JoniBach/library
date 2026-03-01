@@ -1,8 +1,11 @@
 import { UseAIRequest, UseAIRequestSchema } from "./utils";
 import { z as _z } from "zod";
-import { OpenAI } from "openai";
-import { zodResponseFormat } from "openai/helpers/zod";
 import { getRequiredAPIKey } from "./utils";
+
+let OpenAI: any;
+let zodResponseFormat: any;
+let cachedClient: any = null;
+let cachedApiKey: string | null = null;
 // Pure functional OpenAI interface factory
 export const useOpenAi = async (
   request: UseAIRequest,
@@ -17,9 +20,19 @@ export const useOpenAi = async (
     description = "A simple conversation",
   } = parsedRequest;
 
-  const client = new OpenAI({
-    apiKey: getRequiredAPIKey("openai"),
-  });
+  if (!OpenAI) {
+    const openaiModule = await import("openai");
+    OpenAI = openaiModule.OpenAI;
+    const helperModule = await import("openai/helpers/zod");
+    zodResponseFormat = helperModule.zodResponseFormat;
+  }
+
+  const apiKey = getRequiredAPIKey("openai");
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new OpenAI({ apiKey });
+    cachedApiKey = apiKey;
+  }
+  const client = cachedClient;
 
   const schema = zodResponseFormat(zodSchema, "response");
 

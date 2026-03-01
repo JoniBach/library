@@ -1,7 +1,10 @@
 import { UseAIRequest, UseAIRequestSchema, getRequiredAPIKey } from "./utils";
 import { z as _z } from "zod";
-import { Anthropic } from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+
+let Anthropic: any;
+let betaZodOutputFormat: any;
+let cachedClient: any = null;
+let cachedApiKey: string | null = null;
 
 // Pure functional Anthropic interface factory
 export const useAnthropic = async (
@@ -17,9 +20,19 @@ export const useAnthropic = async (
     description = "A simple conversation",
   } = parsedRequest;
 
-  const client = new Anthropic({
-    apiKey: getRequiredAPIKey("anthropic"),
-  });
+  if (!Anthropic) {
+    const anthropicModule = await import("@anthropic-ai/sdk");
+    Anthropic = anthropicModule.Anthropic;
+    const betaModule = await import("@anthropic-ai/sdk/helpers/beta/zod");
+    betaZodOutputFormat = betaModule.betaZodOutputFormat;
+  }
+
+  const apiKey = getRequiredAPIKey("anthropic");
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new Anthropic({ apiKey });
+    cachedApiKey = apiKey;
+  }
+  const client = cachedClient;
 
   const schema = betaZodOutputFormat(zodSchema);
 

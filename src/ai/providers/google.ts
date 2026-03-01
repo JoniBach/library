@@ -1,6 +1,9 @@
 import { UseAIRequest, UseAIRequestSchema, getRequiredAPIKey } from "./utils";
 import { z as _z } from "zod";
-import { GoogleGenAI } from "@google/genai";
+
+let GoogleGenAI: any;
+let cachedClient: any = null;
+let cachedApiKey: string | null = null;
 // Pure functional Google interface factory
 export const useGoogle = async (
   request: UseAIRequest,
@@ -15,9 +18,17 @@ export const useGoogle = async (
     description = "A simple conversation",
   } = parsedRequest;
 
-  const client = new GoogleGenAI({
-    apiKey: getRequiredAPIKey("google"),
-  });
+  if (!GoogleGenAI) {
+    const googleModule = await import("@google/genai");
+    GoogleGenAI = googleModule.GoogleGenAI;
+  }
+
+  const apiKey = getRequiredAPIKey("google");
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new GoogleGenAI({ apiKey });
+    cachedApiKey = apiKey;
+  }
+  const client = cachedClient;
 
   const schema = _z.toJSONSchema(zodSchema);
 
