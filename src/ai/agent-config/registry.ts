@@ -4,13 +4,24 @@ import type { ToolDefinition } from "../frameworks";
 const schemaRegistry = new Map<string, _z.ZodType<unknown>>();
 const toolRegistry = new Map<string, ToolDefinition>();
 
-export const registerAgentSchema = <T>(name: string, schema: _z.ZodType<T>): void => {
+export const registerAgentSchema = <T>(
+  name: string,
+  schema: _z.ZodType<T>,
+  options?: { overwrite?: boolean },
+): void => {
   if (!name || typeof name !== "string") {
     throw new Error("Schema name must be a non-empty string");
   }
   if (!(schema instanceof _z.ZodType)) {
     throw new Error("Schema must be a valid Zod schema");
   }
+
+  if (schemaRegistry.has(name) && !options?.overwrite) {
+    throw new Error(
+      `Schema ref "${name}" is already registered. Use registerAgentSchema("${name}", schema, { overwrite: true }) to replace it.`,
+    );
+  }
+
   schemaRegistry.set(name, schema as _z.ZodType<unknown>);
 };
 
@@ -18,14 +29,27 @@ export const unregisterAgentSchema = (name: string): boolean => {
   return schemaRegistry.delete(name);
 };
 
-export const getAgentSchema = (name: string): _z.ZodType<unknown> | undefined => {
+export const getAgentSchema = (
+  name: string,
+): _z.ZodType<unknown> | undefined => {
   return schemaRegistry.get(name);
 };
 
-export const registerAgentTool = (name: string, tool: ToolDefinition): void => {
+export const registerAgentTool = (
+  name: string,
+  tool: ToolDefinition,
+  options?: { overwrite?: boolean },
+): void => {
   if (!name || typeof name !== "string") {
     throw new Error("Tool name must be a non-empty string");
   }
+
+  if (toolRegistry.has(name) && !options?.overwrite) {
+    throw new Error(
+      `Tool ref "${name}" is already registered. Use registerAgentTool("${name}", tool, { overwrite: true }) to replace it.`,
+    );
+  }
+
   toolRegistry.set(name, tool);
 };
 

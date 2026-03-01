@@ -27,7 +27,7 @@ export const useAnthropic = async (
     betaZodOutputFormat = betaModule.betaZodOutputFormat;
   }
 
-  const apiKey = getRequiredAPIKey("anthropic");
+  const apiKey = parsedRequest.apiKey || getRequiredAPIKey("anthropic");
   if (!cachedClient || cachedApiKey !== apiKey) {
     cachedClient = new Anthropic({ apiKey });
     cachedApiKey = apiKey;

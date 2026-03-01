@@ -4,9 +4,10 @@ A flexible, type-safe library for using AI providers with structured outputs. Su
 
 ## Features
 
-- 🔌 **Multiple Built-in Providers**: OpenAI, Anthropic (Claude), Google (Gemini)
+- 🔌 **Multiple Built-in Providers**: OpenAI, Anthropic (Claude), Google Gemini
 - 🛠️ **Custom Provider Support**: Register your own AI providers
 - 📦 **Structured Outputs**: Type-safe responses using Zod schemas
+- ⚙️ **Config-Driven Agents**: Create agents from serializable JSON config files
 - 🔑 **Simple API Key Management**: Register and manage API keys for multiple providers
 - 📘 **Full TypeScript Support**: Complete type definitions included
 - 🎯 **Minimal Dependencies**: Only requires Zod, provider SDKs are optional
@@ -81,6 +82,61 @@ const weatherResponse = await useAI(
 const weather = weatherResponse.parsed();
 console.log(`Temperature: ${weather.temperature}°F`);
 ```
+
+### 3. Config-Driven Agents
+
+Create an agent from a JSON-serializable config that can target either provider mode or framework mode.
+
+```typescript
+import {
+  createAgentFromConfig,
+  registerAgentSchema,
+  registerAgentTool,
+} from "ai-structured-tooling";
+import { z } from "zod";
+
+const TicketSchema = z.object({
+  title: z.string(),
+  priority: z.enum(["low", "medium", "high"]),
+});
+
+registerAgentSchema("ticket", TicketSchema);
+
+registerAgentTool("searchDocs", {
+  name: "searchDocs",
+  description: "Search docs",
+  parameters: z.object({ query: z.string() }),
+  execute: async ({ query }) => [{ title: "result", query }],
+});
+
+const agent = createAgentFromConfig({
+  version: 1,
+  runtime: { kind: "provider" },
+  io: { mode: "structured", schemaRef: "ticket" },
+  defaults: { provider: "openai", model: "gpt-4o-mini" },
+  apiKeys: { openai: "${OPENAI_API_KEY}" },
+});
+
+const output = await agent.runStructured("Summarize this issue");
+```
+
+#### Config shape
+
+- `runtime.kind`: `"provider"` or `"framework"`
+- `runtime.framework`: required when `kind` is `"framework"`
+- `io.mode`: `"simple"` or `"structured"`
+- `io.schemaRef`: required in structured mode
+- `io.toolRefs`: optional tool names to resolve from registry
+- `defaults.provider`: required in provider mode
+- `apiKeys`: optional provider-to-key map, supports `${ENV_VAR}` token syntax
+
+#### Important behavior notes
+
+- `apiKeys` in config are applied **per request** for configured agents (no global key registration side effects).
+- If no per-request key is supplied for a provider, built-in providers fall back to globally registered keys (`registerAPIKey` / `registerAPIKeys`).
+- Schema and tool refs must be registered before running an agent via `registerAgentSchema` and `registerAgentTool`.
+
+See `examples/config-agent-demo.js` for complete provider/framework/tooling examples.
 
 ## Custom Provider Registration
 

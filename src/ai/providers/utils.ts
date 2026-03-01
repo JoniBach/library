@@ -108,6 +108,7 @@ export const UseAIRequestSchema = _z.object({
   provider: _z.string().default("anthropic"),
   model: _z.string().optional(),
   description: _z.string().optional(),
+  apiKey: _z.string().optional(),
 });
 
 export type UseAIRequest = _z.infer<typeof UseAIRequestSchema>;

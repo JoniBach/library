@@ -26,6 +26,12 @@ npm install dotenv
 node examples/env-setup.js
 ```
 
+For the config-driven agent example:
+
+```bash
+npm run example:config
+```
+
 ## Available Examples
 
 ### `env-setup.js`
@@ -48,6 +54,16 @@ Demonstrates:
 - Sentiment analysis with enums and number constraints
 - Complex nested object schemas
 - Cross-provider schema compatibility
+
+### `config-agent-demo.js`
+
+Demonstrates:
+
+- Creating agents from JSON config files (`runtime.kind = provider/framework`)
+- Structured output via `io.schemaRef`
+- Tool wiring via `io.toolRefs`
+- Registering schema/tool references with `registerAgentSchema` / `registerAgentTool`
+- Per-agent API key resolution from config (`apiKeys` with `${ENV_VAR}` tokens)
 
 ## Zod Schema Support
 

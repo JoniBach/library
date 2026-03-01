@@ -23,7 +23,7 @@ export const useGoogle = async (
     GoogleGenAI = googleModule.GoogleGenAI;
   }
 
-  const apiKey = getRequiredAPIKey("google");
+  const apiKey = parsedRequest.apiKey || getRequiredAPIKey("google");
   if (!cachedClient || cachedApiKey !== apiKey) {
     cachedClient = new GoogleGenAI({ apiKey });
     cachedApiKey = apiKey;

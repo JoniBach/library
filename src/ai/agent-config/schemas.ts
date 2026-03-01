@@ -14,9 +14,9 @@ const DefaultsSchema = _z
   .object({
     provider: _z.string().optional(),
     model: _z.string().optional(),
-    temperature: _z.number().optional(),
-    maxTokens: _z.number().optional(),
-    maxSteps: _z.number().optional(),
+    temperature: _z.number().min(0).max(2).optional(),
+    maxTokens: _z.number().int().positive().optional(),
+    maxSteps: _z.number().int().positive().optional(),
   })
   .optional();
 
@@ -26,7 +26,7 @@ const ProviderRuntimeSchema = _z.object({
 
 const FrameworkRuntimeSchema = _z.object({
   kind: _z.literal("framework"),
-  framework: _z.string(),
+  framework: _z.string().trim().min(1),
   frameworkConfig: _z
     .object({
       apiKey: _z.string().optional(),
@@ -41,7 +41,7 @@ const FrameworkRuntimeSchema = _z.object({
 const IOSchema = _z.object({
   mode: IOModeSchema.default("simple"),
   schemaRef: _z.string().optional(),
-  toolRefs: _z.array(_z.string()).optional(),
+  toolRefs: _z.array(_z.string().trim().min(1)).optional(),
 });
 
 export const AgentConfigSchema = _z

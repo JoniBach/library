@@ -5,7 +5,7 @@ import {
   type FrameworkRequest,
   type FrameworkRunner,
 } from "../frameworks";
-import { registerAPIKeys, useAI, type UseAIRequest } from "../providers";
+import { useAI, type UseAIRequest } from "../providers";
 import { resolveSchemaOrThrow, resolveToolsOrThrow } from "./registry";
 import { AgentConfigSchema, type AgentConfig } from "./schemas";
 
@@ -53,7 +53,7 @@ const resolveEnvTokens = (value: string): string => {
 
 const resolveApiKeys = (
   apiKeys?: Record<string, string>,
-): Partial<Record<string, string>> => {
+): Record<string, string> => {
   if (!apiKeys) {
     return {};
   }
@@ -63,8 +63,35 @@ const resolveApiKeys = (
       acc[provider] = resolveEnvTokens(rawValue);
       return acc;
     },
-    {} as Partial<Record<string, string>>,
+    {} as Record<string, string>,
   );
+};
+
+const resolveProviderForRequest = (
+  config: AgentConfig,
+  overrides?: AgentRunOverrides,
+): string => {
+  return (
+    overrides?.provider ??
+    config.defaults?.provider ??
+    (config.runtime.kind === "framework"
+      ? config.runtime.frameworkConfig?.defaultProvider || "openai"
+      : "anthropic")
+  );
+};
+
+const attachScopedApiKey = <T extends { provider: string }>(
+  request: T,
+  resolvedApiKeys: Record<string, string>,
+): T & { apiKey?: string } => {
+  const scopedApiKey = resolvedApiKeys[request.provider];
+  if (!scopedApiKey) {
+    return request;
+  }
+  return {
+    ...request,
+    apiKey: scopedApiKey,
+  };
 };
 
 const toProviderRequest = (
@@ -72,18 +99,15 @@ const toProviderRequest = (
   input: string,
   overrides?: AgentRunOverrides,
 ): UseAIRequest => {
+  const provider = resolveProviderForRequest(config, overrides);
+
   return {
     system:
       overrides?.system ??
       config.agent?.system ??
       "You are a helpful assistant.",
     content: input,
-    provider:
-      overrides?.provider ??
-      config.defaults?.provider ??
-      (config.runtime.kind === "framework"
-        ? config.runtime.frameworkConfig?.defaultProvider || "openai"
-        : "anthropic"),
+    provider,
     model: overrides?.model ?? config.defaults?.model,
     description: config.agent?.name,
   };
@@ -157,9 +181,6 @@ export const createAgentFromConfig = (rawConfig: unknown): ConfiguredAgent => {
   const config = AgentConfigSchema.parse(rawConfig);
 
   const resolvedApiKeys = resolveApiKeys(config.apiKeys);
-  if (Object.keys(resolvedApiKeys).length > 0) {
-    registerAPIKeys(resolvedApiKeys);
-  }
 
   const resolveStructuredSchema = createStructuredSchemaResolver(config);
 
@@ -170,7 +191,10 @@ export const createAgentFromConfig = (rawConfig: unknown): ConfiguredAgent => {
         input: string,
         overrides?: AgentRunOverrides,
       ): Promise<string> {
-        const request = toProviderRequest(config, input, overrides);
+        const request = attachScopedApiKey(
+          toProviderRequest(config, input, overrides),
+          resolvedApiKeys,
+        );
         const response = await useAI(request);
         return response.chat();
       },
@@ -179,7 +203,10 @@ export const createAgentFromConfig = (rawConfig: unknown): ConfiguredAgent => {
         overrides?: AgentRunOverrides,
         schemaOverride?: _z.ZodType<T>,
       ): Promise<T> {
-        const request = toProviderRequest(config, input, overrides);
+        const request = attachScopedApiKey(
+          toProviderRequest(config, input, overrides),
+          resolvedApiKeys,
+        );
         const response = await useAI<T>(
           request,
           resolveStructuredSchema(schemaOverride),
@@ -191,9 +218,31 @@ export const createAgentFromConfig = (rawConfig: unknown): ConfiguredAgent => {
 
   const frameworkConfig: FrameworkConfig | undefined =
     config.runtime.frameworkConfig;
+
+  const frameworkProviderName =
+    config.defaults?.provider ?? frameworkConfig?.defaultProvider;
+
+  const frameworkApiKey =
+    frameworkConfig?.apiKey ||
+    (frameworkProviderName
+      ? resolvedApiKeys[frameworkProviderName]
+      : undefined);
+
+  const resolvedFrameworkConfig: FrameworkConfig | undefined =
+    frameworkApiKey && frameworkConfig
+      ? {
+          ...frameworkConfig,
+          apiKey: frameworkApiKey,
+        }
+      : frameworkApiKey
+        ? {
+            apiKey: frameworkApiKey,
+          }
+        : frameworkConfig;
+
   const runner = createFrameworkRunner(
     config.runtime.framework,
-    frameworkConfig,
+    resolvedFrameworkConfig,
   );
 
   return {

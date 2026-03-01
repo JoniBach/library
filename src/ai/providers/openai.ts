@@ -27,7 +27,7 @@ export const useOpenAi = async (
     zodResponseFormat = helperModule.zodResponseFormat;
   }
 
-  const apiKey = getRequiredAPIKey("openai");
+  const apiKey = parsedRequest.apiKey || getRequiredAPIKey("openai");
   if (!cachedClient || cachedApiKey !== apiKey) {
     cachedClient = new OpenAI({ apiKey });
     cachedApiKey = apiKey;

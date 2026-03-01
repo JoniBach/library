@@ -32,7 +32,7 @@
     "url": "git+https://github.com/jonibach/ai-structured-tooling.git"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run build && node tests/config-agent.test.js",
     "build": "tsc",
     "prepublishOnly": "npm run build",
     "example": "npm run build && node examples/env-setup.js",
