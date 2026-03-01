@@ -27,6 +27,18 @@ const frameworkFactories: Map<string, FrameworkAdapterFactory> = new Map();
 let activeFrameworkName: string | null = null;
 let activeFrameworkInstance: FrameworkAdapter | null = null;
 
+export interface FrameworkRunner {
+  readonly name: string;
+  generateText(request: FrameworkRequest): Promise<FrameworkResponse>;
+  generateStructured<T>(
+    request: FrameworkRequest,
+    schema: _z.ZodType<T>,
+  ): Promise<T>;
+  streamText?(request: FrameworkRequest): Promise<AsyncIterable<string>>;
+  toNativeTool(tool: ToolDefinition): unknown;
+  toNativeSchema(schema: _z.ZodType): unknown;
+}
+
 // ─── Lazy-loading built-in adapters ──────────────────────────────────────────
 
 const getBuiltInFactory = (name: string): FrameworkAdapterFactory | null => {
@@ -138,6 +150,55 @@ export const getAvailableFrameworks = (): string[] => {
       (n) => !(BUILT_IN_FRAMEWORKS as readonly string[]).includes(n),
     ),
   ];
+};
+
+/**
+ * Create an instance-scoped framework runner without mutating global active framework state.
+ * Useful when multiple configured agents run concurrently.
+ */
+export const createFrameworkRunner = (
+  name: string,
+  config?: FrameworkConfig,
+): FrameworkRunner => {
+  const factory = resolveFactory(name);
+  if (!factory) {
+    throw new Error(
+      `Framework "${name}" is not registered. ` +
+        `Available: ${getAvailableFrameworks().join(", ")}`,
+    );
+  }
+
+  const adapter = factory(config);
+
+  return {
+    name,
+    async generateText(request: FrameworkRequest): Promise<FrameworkResponse> {
+      const validated = FrameworkRequestSchema.parse(request);
+      return adapter.generateText(validated);
+    },
+    async generateStructured<T>(
+      request: FrameworkRequest,
+      schema: _z.ZodType<T>,
+    ): Promise<T> {
+      const validated = FrameworkRequestSchema.parse(request);
+      return adapter.generateStructured(validated, schema);
+    },
+    async streamText(
+      request: FrameworkRequest,
+    ): Promise<AsyncIterable<string>> {
+      if (!adapter.streamText) {
+        throw new Error(`Framework "${name}" does not support streaming.`);
+      }
+      const validated = FrameworkRequestSchema.parse(request);
+      return adapter.streamText(validated);
+    },
+    toNativeTool(tool: ToolDefinition): unknown {
+      return adapter.toNativeTool(tool);
+    },
+    toNativeSchema(schema: _z.ZodType): unknown {
+      return adapter.toNativeSchema(schema);
+    },
+  };
 };
 
 // ─── Convenience wrappers that delegate to the active framework ──────────────

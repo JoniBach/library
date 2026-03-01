@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "agent": {
+    "name": "support-agent",
+    "system": "You are a concise support assistant."
+  },
+  "runtime": {
+    "kind": "framework",
+    "framework": "langchain",
+    "frameworkConfig": {
+      "defaultProvider": "openai",
+      "defaultModel": "gpt-4o-mini"
+    }
+  },
+  "io": {
+    "mode": "simple"
+  },
+  "defaults": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.3
+  },
+  "apiKeys": {
+    "openai": "${OPENAI_API_KEY}",
+    "anthropic": "${ANTHROPIC_API_KEY}"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "agent": {
+    "name": "ticket-summary-agent",
+    "system": "You extract ticket summaries from user messages."
+  },
+  "runtime": {
+    "kind": "provider"
+  },
+  "io": {
+    "mode": "structured",
+    "schemaRef": "ticketSummary"
+  },
+  "defaults": {
+    "provider": "openai",
+    "model": "gpt-4o-mini"
+  },
+  "apiKeys": {
+    "openai": "${OPENAI_API_KEY}"
+  }
+}

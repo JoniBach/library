@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "agent": {
+    "name": "search-agent",
+    "system": "You help users search and summarize documents."
+  },
+  "runtime": {
+    "kind": "framework",
+    "framework": "vercel-ai",
+    "frameworkConfig": {
+      "defaultProvider": "openai",
+      "defaultModel": "gpt-4o-mini"
+    }
+  },
+  "io": {
+    "mode": "structured",
+    "schemaRef": "searchResult",
+    "toolRefs": [
+      "searchDocs",
+      "summarizeText"
+    ]
+  },
+  "defaults": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.2
+  },
+  "apiKeys": {
+    "openai": "${OPENAI_API_KEY}"
+  }
+}

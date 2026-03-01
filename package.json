@@ -41,6 +41,7 @@
     "example:context": "npm run build && node examples/context-demo.js",
     "example:interactive": "npm run build && node examples/interactive-demo.js",
     "example:evaluate": "npm run build && node examples/framework-evaluation.js",
+    "example:config": "npm run build && node examples/config-agent-demo.js",
     "zod": "npm run build && node examples/zod-schemas.js",
     "dev": "ts-node examples/env-setup.ts"
   },

@@ -21,6 +21,7 @@ export {
   unregisterFramework,
   setFramework,
   getFramework,
+  createFrameworkRunner,
   getActiveFrameworkName,
   isFrameworkAvailable,
   getAvailableFrameworks,
@@ -30,6 +31,7 @@ export {
   toNativeTool,
   toNativeSchema,
   defineTool,
+  type FrameworkRunner,
 } from "./registry";
 
 // ─── Universal Context Manager ─────────────────────────────────────────────────

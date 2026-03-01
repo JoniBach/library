@@ -144,7 +144,7 @@ const conversationResponseSchema = _z.object({
 // Universal AI interface factory
 export const useAI = async <T = unknown>(
   request: UseAIRequest,
-  zodSchema = conversationResponseSchema,
+  zodSchema: _z.ZodType = conversationResponseSchema,
 ) => {
   const validatedRequest = UseAIRequestSchema.parse(request);
   const { provider } = validatedRequest;

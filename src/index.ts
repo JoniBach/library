@@ -32,6 +32,7 @@ export {
   unregisterFramework,
   setFramework,
   getFramework,
+  createFrameworkRunner,
   getActiveFrameworkName,
   isFrameworkAvailable,
   getAvailableFrameworks as getAvailableFrameworkNames,
@@ -74,8 +75,26 @@ export {
   type FrameworkAdapter,
   type FrameworkConfig,
   type FrameworkAdapterFactory,
+  type FrameworkRunner,
   type CustomAdapterHandlers,
   type ContextManager,
   type Message,
   type Conversation,
 } from "./ai/frameworks";
+
+// ─── Config-driven agent setup ───────────────────────────────────────────────
+export {
+  AgentConfigSchema,
+  createAgentFromConfig,
+  registerAgentSchema,
+  unregisterAgentSchema,
+  getAgentSchema,
+  registerAgentTool,
+  unregisterAgentTool,
+  getAgentTool,
+  type AgentConfig,
+  type RuntimeKind,
+  type IOMode,
+  type ConfiguredAgent,
+  type AgentRunOverrides,
+} from "./ai/agent-config";
