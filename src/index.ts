@@ -24,3 +24,44 @@ export {
   type LLMRequest,
   type LLMResponse,
 } from "./ai/providers";
+
+// ─── Framework-agnostic adapter system ───────────────────────────────────────
+export {
+  // Registry & switching
+  registerFramework,
+  unregisterFramework,
+  setFramework,
+  getFramework,
+  getActiveFrameworkName,
+  isFrameworkAvailable,
+  getAvailableFrameworks as getAvailableFrameworkNames,
+  useFramework,
+  useStructured,
+  useStream,
+  toNativeTool,
+  toNativeSchema,
+  defineTool,
+  // Adapter factories
+  createVercelAIAdapter,
+  createLangChainAdapter,
+  createLlamaIndexAdapter,
+  createFixieAdapter,
+  createCustomAdapter,
+  createNativeAdapter,
+  // Schemas
+  ToolDefinitionSchema,
+  ToolParameterSchema,
+  FrameworkRequestSchema,
+  FrameworkResponseSchema,
+  ToolCallResultSchema,
+  FrameworkConfigSchema,
+  // Types
+  type ToolDefinition,
+  type FrameworkRequest,
+  type FrameworkResponse,
+  type ToolCallResult,
+  type FrameworkAdapter,
+  type FrameworkConfig,
+  type FrameworkAdapterFactory,
+  type CustomAdapterHandlers,
+} from "./ai/frameworks";

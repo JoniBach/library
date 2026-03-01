@@ -20,6 +20,10 @@
     "google",
     "gemini",
     "structured-output",
+    "framework-agnostic",
+    "vercel-ai",
+    "langchain",
+    "llamaindex",
     "zod",
     "typescript"
   ],
@@ -33,6 +37,7 @@
     "prepublishOnly": "npm run build",
     "example": "npm run build && node examples/env-setup.js",
     "example:custom": "npm run build && node examples/custom-provider.js",
+    "example:framework": "npm run build && node examples/framework-switching.js",
     "zod": "npm run build && node examples/zod-schemas.js",
     "dev": "ts-node examples/env-setup.ts"
   },
@@ -47,6 +52,24 @@
       "optional": true
     },
     "openai": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    },
+    "@ai-sdk/openai": {
+      "optional": true
+    },
+    "@langchain/core": {
+      "optional": true
+    },
+    "@langchain/openai": {
+      "optional": true
+    },
+    "llamaindex": {
+      "optional": true
+    },
+    "@fixieai/sdk": {
       "optional": true
     }
   },
