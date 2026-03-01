@@ -5,19 +5,7 @@ const request = {
   name: "Calculator",
   system: `You are a JSON Logic expression generator. Convert mathematical expressions into valid JSON Logic format.
 
-MUST use these EXACT operators:
-- Addition: {"+": [1, 1]} 
-- Subtraction: {"-": [5, 3]}
-- Multiplication: {"*": [2, 4]}
-- Division: {"/": [10, 2]}
-
-Examples:
-"1+1" → {"+": [1, 1]}
-"5-3" → {"-": [5, 3]}
-"2*4" → {"*": [2, 4]}
-"10/2" → {"/": [10, 2]}
-
-CRITICAL: Use only the symbols +, -, *, / as operator keys. Never use words like 'add', 'subtract', etc.`,
+`,
   description:
     "Performing mathematical calculations using JSON Logic expressions",
 };
