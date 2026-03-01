@@ -16,6 +16,7 @@ const BUILT_IN_FRAMEWORKS = [
   "langchain",
   "llamaindex",
   "fixie",
+  "native",
 ] as const;
 
 type BuiltInFramework = (typeof BUILT_IN_FRAMEWORKS)[number];
@@ -38,6 +39,8 @@ const getBuiltInFactory = (name: string): FrameworkAdapterFactory | null => {
       return require("./adapters/llamaindex").createLlamaIndexAdapter;
     case "fixie":
       return require("./adapters/fixie").createFixieAdapter;
+    case "native":
+      return require("./adapters/native").createNativeAdapter;
     default:
       return null;
   }
@@ -129,7 +132,12 @@ export const isFrameworkAvailable = (name: string): boolean => {
  */
 export const getAvailableFrameworks = (): string[] => {
   const custom = Array.from(frameworkFactories.keys());
-  return [...BUILT_IN_FRAMEWORKS, ...custom.filter((n) => !(BUILT_IN_FRAMEWORKS as readonly string[]).includes(n))];
+  return [
+    ...BUILT_IN_FRAMEWORKS,
+    ...custom.filter(
+      (n) => !(BUILT_IN_FRAMEWORKS as readonly string[]).includes(n),
+    ),
+  ];
 };
 
 // ─── Convenience wrappers that delegate to the active framework ──────────────

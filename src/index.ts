@@ -41,6 +41,15 @@ export {
   toNativeTool,
   toNativeSchema,
   defineTool,
+  // Universal Context Manager
+  createContextManager,
+  getContextManager,
+  setContextManager,
+  createConversation,
+  sendMessage,
+  getConversation,
+  setSystemMessage,
+  startConversation,
   // Adapter factories
   createVercelAIAdapter,
   createLangChainAdapter,
@@ -55,6 +64,8 @@ export {
   FrameworkResponseSchema,
   ToolCallResultSchema,
   FrameworkConfigSchema,
+  MessageSchema,
+  ConversationSchema,
   // Types
   type ToolDefinition,
   type FrameworkRequest,
@@ -64,4 +75,7 @@ export {
   type FrameworkConfig,
   type FrameworkAdapterFactory,
   type CustomAdapterHandlers,
+  type ContextManager,
+  type Message,
+  type Conversation,
 } from "./ai/frameworks";

@@ -32,6 +32,23 @@ export {
   defineTool,
 } from "./registry";
 
+// ─── Universal Context Manager ─────────────────────────────────────────────────
+export {
+  createContextManager,
+  getContextManager,
+  setContextManager,
+  createConversation,
+  sendMessage,
+  getConversation,
+  setSystemMessage,
+  startConversation,
+  type ContextManager,
+  type Message,
+  type Conversation,
+  MessageSchema,
+  ConversationSchema,
+} from "./context";
+
 // ─── Adapter Factories ──────────────────────────────────────────────────────
 export {
   createVercelAIAdapter,

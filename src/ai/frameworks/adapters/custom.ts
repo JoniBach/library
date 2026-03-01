@@ -7,6 +7,7 @@ import type {
   FrameworkResponse,
   ToolDefinition,
 } from "../schemas";
+import { parseStructuredFromText } from "../json-utils";
 
 /**
  * Custom / user-configured agnostic adapter.
@@ -93,20 +94,14 @@ class CustomAdapter implements FrameworkAdapter {
 
     const response = await this.generateText(augmentedRequest);
     const text = response.text || "";
-
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error(
-        `Custom adapter "${this.name}": could not extract JSON from response for structured output.`,
-      );
-    }
-
-    return schema.parse(JSON.parse(jsonMatch[0]));
+    return parseStructuredFromText(
+      text,
+      schema,
+      `Custom adapter "${this.name}"`,
+    );
   }
 
-  async streamText(
-    request: FrameworkRequest,
-  ): Promise<AsyncIterable<string>> {
+  async streamText(request: FrameworkRequest): Promise<AsyncIterable<string>> {
     if (this.handlers.streamText) {
       return this.handlers.streamText(request);
     }
@@ -125,5 +120,6 @@ export const createCustomAdapter = (
   handlers: CustomAdapterHandlers,
   adapterName = "custom",
 ): FrameworkAdapterFactory => {
-  return (_config?: FrameworkConfig) => new CustomAdapter(adapterName, handlers);
+  return (_config?: FrameworkConfig) =>
+    new CustomAdapter(adapterName, handlers);
 };

@@ -7,6 +7,7 @@ import type {
   FrameworkResponse,
   ToolDefinition,
 } from "../schemas";
+import { parseStructuredFromText } from "../json-utils";
 
 /**
  * LlamaIndex adapter.
@@ -40,30 +41,31 @@ class LlamaIndexAdapter implements FrameworkAdapter {
 
     const li = await this.loadLlamaIndex();
 
-    // LlamaIndex uses OpenAI by default, but supports other providers
-    if (providerName === "openai") {
-      return new li.OpenAI({
+    // Try to import OpenAI from the correct location
+    try {
+      // Check if OpenAI is available as a separate import
+      const { OpenAI } = await import("@llamaindex/openai");
+      return new OpenAI({
         model: modelName,
         ...(this.config.apiKey ? { apiKey: this.config.apiKey } : {}),
         ...(this.config.options || {}),
       });
+    } catch {
+      // Fallback: try to use Settings with a basic configuration
+      try {
+        // Use the default LLM from Settings if available
+        if (li.Settings.llm) {
+          return li.Settings.llm;
+        }
+      } catch {
+        // Continue to next fallback
+      }
     }
 
-    if (providerName === "anthropic") {
-      return new li.Anthropic({
-        model: modelName,
-        ...(this.config.apiKey ? { apiKey: this.config.apiKey } : {}),
-        ...(this.config.options || {}),
-      });
-    }
-
-    // Fallback: try OpenAI with baseURL override
-    return new li.OpenAI({
-      model: modelName,
-      ...(this.config.apiKey ? { apiKey: this.config.apiKey } : {}),
-      ...(this.config.baseUrl ? { baseURL: this.config.baseUrl } : {}),
-      ...(this.config.options || {}),
-    });
+    // Final fallback: throw error with installation instructions
+    throw new Error(
+      "LlamaIndex OpenAI provider not available. Please install @llamaindex/openai: npm install @llamaindex/openai",
+    );
   }
 
   toNativeTool(tool: ToolDefinition): unknown {
@@ -118,16 +120,7 @@ class LlamaIndexAdapter implements FrameworkAdapter {
     // LlamaIndex structured output: generate text then parse with Zod
     const response = await this.generateText(request);
     const text = response.text || "";
-
-    // Try to extract JSON from the response
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error(
-        "LlamaIndex adapter: could not extract JSON from response for structured output.",
-      );
-    }
-
-    return schema.parse(JSON.parse(jsonMatch[0]));
+    return parseStructuredFromText(text, schema, "LlamaIndex adapter");
   }
 
   async streamText(request: FrameworkRequest): Promise<AsyncIterable<string>> {

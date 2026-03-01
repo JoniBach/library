@@ -1,6 +1,6 @@
 {
   "name": "ai-structured-tooling",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A flexible library for using AI providers with structured outputs. Supports OpenAI, Anthropic, Google, and custom providers.",
   "license": "MIT",
   "author": "jonibach",
@@ -38,6 +38,9 @@
     "example": "npm run build && node examples/env-setup.js",
     "example:custom": "npm run build && node examples/custom-provider.js",
     "example:framework": "npm run build && node examples/framework-switching.js",
+    "example:context": "npm run build && node examples/context-demo.js",
+    "example:interactive": "npm run build && node examples/interactive-demo.js",
+    "example:evaluate": "npm run build && node examples/framework-evaluation.js",
     "zod": "npm run build && node examples/zod-schemas.js",
     "dev": "ts-node examples/env-setup.ts"
   },
@@ -74,7 +77,14 @@
     }
   },
   "dependencies": {
-    "zod": "^4.3.6"
+    "@ai-sdk/openai": "^3.0.37",
+    "@fixieai/sdk": "^1.7.0",
+    "@langchain/core": "^1.1.29",
+    "@langchain/openai": "^1.2.11",
+    "@llamaindex/openai": "^0.4.22",
+    "ai": "^6.0.105",
+    "llamaindex": "^0.12.1",
+    "zod": "^4.0.0"
   },
   "optionalDependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
