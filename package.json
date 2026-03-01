@@ -42,6 +42,7 @@
     "example:interactive": "npm run build && node examples/interactive-demo.js",
     "example:evaluate": "npm run build && node examples/framework-evaluation.js",
     "example:config": "npm run build && node examples/config-agent-demo.js",
+    "example:static-tools": "npm run build && node examples/static-tools-demo.js",
     "zod": "npm run build && node examples/zod-schemas.js",
     "dev": "ts-node examples/env-setup.ts"
   },
@@ -84,6 +85,7 @@
     "@langchain/openai": "^1.2.11",
     "@llamaindex/openai": "^0.4.22",
     "ai": "^6.0.105",
+    "date-fns": "^4.1.0",
     "llamaindex": "^0.12.1",
     "zod": "^4.0.0"
   },

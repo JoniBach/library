@@ -2,6 +2,7 @@ import { z } from "zod";
 import jsonLogic from "json-logic-js";
 
 const request = {
+  name: "Calculator",
   system: `You are a JSON Logic expression generator. Convert mathematical expressions into valid JSON Logic format.
 
 MUST use these EXACT operators:
@@ -33,7 +34,9 @@ const input = z
   .describe("JSON Logic expression - supports mathematical operators");
 
 // Output schema - returns input and output
-const output = z.number();
+const output = z.object({
+  result: z.number(),
+});
 
 export type Input = z.infer<typeof input>;
 export type Output = z.infer<typeof output>;
@@ -48,7 +51,7 @@ async function fn(input: Input): Promise<Output> {
   // Apply the JSON Logic expression
   const result = jsonLogic.apply(jsonLogicExpression, {});
 
-  return output.parse(result);
+  return output.parse({ result });
 }
 
 export const calculator = {
@@ -57,3 +60,5 @@ export const calculator = {
   fn,
   request,
 };
+
+export default calculator;
