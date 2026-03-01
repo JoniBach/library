@@ -4,9 +4,15 @@ import { LLMResponseSchema as _LLMResponseSchema } from "./schema";
 import { config } from "./config";
 
 // API Key Management
-type ProviderName = "openai" | "anthropic" | "google";
+type ProviderName = string;
+
+export type ProviderFactory = (
+  request: UseAIRequest,
+  zodSchema: _z.ZodType,
+) => Promise<ProviderResponse>;
 
 const apiKeys: Map<ProviderName, string> = new Map();
+const customProviders: Map<string, ProviderFactory> = new Map();
 
 /**
  * Register an API key for a specific provider
@@ -99,7 +105,7 @@ export const getRegisteredProviders = (): ProviderName[] => {
 export const UseAIRequestSchema = _z.object({
   system: _z.string().default("You are a helpful assistant."),
   content: _z.string(),
-  provider: _z.enum(config.providers).default("anthropic"),
+  provider: _z.string().default("anthropic"),
   model: _z.string().optional(),
   description: _z.string().optional(),
 });
@@ -112,7 +118,13 @@ export type ProviderResponse<T = unknown> = {
 };
 
 // Lazy loading provider factories to avoid circular dependencies
-const getProviderFactory = (provider: string) => {
+const getProviderFactory = (provider: string): ProviderFactory | null => {
+  // Check custom providers first
+  if (customProviders.has(provider)) {
+    return customProviders.get(provider)!;
+  }
+
+  // Fall back to built-in providers
   switch (provider) {
     case "openai":
       return require("./openai").useOpenAi;
@@ -167,18 +179,59 @@ export const useAI = async <T = unknown>(
   };
 };
 
-// Get available providers
-export const getAvailableProviders = (): string[] => config.providers;
+// Get available providers (built-in + custom)
+export const getAvailableProviders = (): string[] => {
+  const builtInProviders = config.providers;
+  const customProviderNames = Array.from(customProviders.keys());
+  return [...builtInProviders, ...customProviderNames];
+};
 
-// Register new provider (for future extensibility)
+/**
+ * Register a custom AI provider
+ * @param name - The provider name (must be unique)
+ * @param factory - Factory function that implements the provider logic
+ * @example
+ * ```typescript
+ * registerProvider('myai', async (request, zodSchema) => {
+ *   const apiKey = getRequiredAPIKey('myai');
+ *   // Your custom implementation
+ *   return {
+ *     input: request,
+ *     output: parsedResponse
+ *   };
+ * });
+ * ```
+ */
 export const registerProvider = (
   name: string,
-  factory: (
-    request: UseAIRequest,
-    zodSchema: _z.ZodType,
-  ) => Promise<ProviderResponse>,
+  factory: ProviderFactory,
 ): void => {
-  // Note: This would require extending getProviderFactory to support dynamic registration
-  // For now, this is a placeholder for future extensibility
-  console.warn(`Provider registration not yet implemented for ${name}`);
+  if (!name || typeof name !== "string") {
+    throw new Error("Provider name must be a non-empty string");
+  }
+  if (typeof factory !== "function") {
+    throw new Error("Provider factory must be a function");
+  }
+  if (config.providers.includes(name)) {
+    throw new Error(
+      `Cannot register custom provider "${name}": this name is reserved for a built-in provider`,
+    );
+  }
+  customProviders.set(name, factory);
+};
+
+/**
+ * Unregister a custom provider
+ * @param name - The provider name to unregister
+ */
+export const unregisterProvider = (name: string): boolean => {
+  return customProviders.delete(name);
+};
+
+/**
+ * Check if a provider is registered (built-in or custom)
+ * @param name - The provider name
+ */
+export const isProviderAvailable = (name: string): boolean => {
+  return config.providers.includes(name) || customProviders.has(name);
 };

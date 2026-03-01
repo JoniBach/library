@@ -1,30 +1,72 @@
 {
-  "name": "ai_structured_tooling",
+  "name": "ai-structured-tooling",
   "version": "1.0.0",
-  "description": "A library for creating and using structured output tools",
-  "license": "ISC",
-  "author": "",
+  "description": "A flexible library for using AI providers with structured outputs. Supports OpenAI, Anthropic, Google, and custom providers.",
+  "license": "MIT",
+  "author": "jonibach",
   "type": "commonjs",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ai",
+    "llm",
+    "openai",
+    "anthropic",
+    "google",
+    "gemini",
+    "structured-output",
+    "zod",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonibach/ai-structured-tooling.git"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
+    "prepublishOnly": "npm run build",
     "example": "npm run build && node examples/env-setup.js",
+    "example:custom": "npm run build && node examples/custom-provider.js",
     "zod": "npm run build && node examples/zod-schemas.js",
     "dev": "ts-node examples/env-setup.ts"
   },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    },
+    "@google/genai": {
+      "optional": true
+    },
+    "openai": {
+      "optional": true
+    }
+  },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.78.0",
-    "@google/genai": "^1.43.0",
-    "@types/dotenv": "^6.1.1",
-    "dotenv": "^17.3.1",
-    "json-logic-js": "^2.0.5",
-    "openai": "^6.25.0",
     "zod": "^4.3.6"
   },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@google/genai": "^1.43.0",
+    "openai": "^6.25.0"
+  },
   "devDependencies": {
+    "@types/dotenv": "^6.1.1",
     "@types/json-logic-js": "^2.0.8",
+    "dotenv": "^17.3.1",
+    "json-logic-js": "^2.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
   }
 }
