@@ -32,7 +32,7 @@ export interface ConfiguredAgent {
   ): Promise<AsyncIterable<string>>;
 }
 
-const ENV_TOKEN_REGEX = /^\$\{([A-Z0-9_]+)\}$/i;
+const ENV_TOKEN_REGEX = /^\$\{([A-Z0-9_]+)\}$|^\{\{([A-Z0-9_]+)\}\}$/i;
 
 const resolveEnvTokens = (value: string): string => {
   const match = value.match(ENV_TOKEN_REGEX);
@@ -40,7 +40,8 @@ const resolveEnvTokens = (value: string): string => {
     return value;
   }
 
-  const envName = match[1];
+  // Handle both ${VAR} and {{VAR}} formats
+  const envName = match[1] || match[2];
   const envValue = process.env[envName];
   if (!envValue) {
     throw new Error(

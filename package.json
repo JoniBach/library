@@ -1,6 +1,6 @@
 {
   "name": "ai-structured-tooling",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "A flexible library for using AI providers with structured outputs. Supports OpenAI, Anthropic, Google, and custom providers.",
   "license": "MIT",
   "author": "jonibach",
